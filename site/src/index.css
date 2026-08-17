@@ -1,0 +1,161 @@
+/* Bare-Metal 90s Academic Lab / UNIX Terminal Design System */
+:root {
+  --bg-color: #0d1117;
+  --panel-bg: #161b22;
+  --text-main: #c9d1d9;
+  --text-muted: #8b949e;
+  --border-color: #30363d;
+  --accent-color: #ffb000; /* Amber CRT Phosphor */
+  --accent-green: #33ff33; /* Terminal Green */
+  --accent-red: #ff5555;
+  --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'Courier New', monospace;
+}
+
+[data-theme='light'] {
+  --bg-color: #f4f1ea;
+  --panel-bg: #e8e4dc;
+  --text-main: #1c1917;
+  --text-muted: #57534e;
+  --border-color: #d6d3d1;
+  --accent-color: #d97706; /* Dark Amber */
+  --accent-green: #15803d; /* Forest Green */
+  --accent-red: #dc2626;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  border-radius: 0 !important; /* Enforce zero rounded corners everywhere */
+}
+
+body {
+  background-color: var(--bg-color);
+  color: var(--text-main);
+  font-family: var(--font-mono);
+  font-size: 14px;
+  line-height: 1.6;
+  padding: 1.5rem;
+  min-height: 100vh;
+}
+
+a {
+  color: var(--accent-color);
+  text-decoration: none;
+}
+
+a:hover {
+  text-decoration: underline;
+  background-color: rgba(255, 176, 0, 0.1);
+}
+
+h1, h2, h3, h4 {
+  font-weight: 700;
+  color: var(--text-main);
+  margin-bottom: 0.75rem;
+  letter-spacing: -0.5px;
+}
+
+h1 {
+  font-size: 1.5rem;
+  border-bottom: 2px solid var(--border-color);
+  padding-bottom: 0.5rem;
+}
+
+h2 {
+  font-size: 1.2rem;
+  border-bottom: 1px solid var(--border-color);
+  padding-bottom: 0.25rem;
+  margin-top: 1.5rem;
+}
+
+/* Retro ASCII Box Panel */
+.panel {
+  background-color: var(--panel-bg);
+  border: 1px solid var(--border-color);
+  padding: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.panel-header {
+  font-weight: 700;
+  border-bottom: 1px dashed var(--border-color);
+  padding-bottom: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--accent-color);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+/* Table styling: Hard 1px borders */
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1rem 0;
+  font-size: 0.85rem;
+}
+
+th, td {
+  border: 1px solid var(--border-color);
+  padding: 0.5rem 0.75rem;
+  text-align: left;
+}
+
+th {
+  background-color: rgba(255, 255, 255, 0.04);
+  color: var(--accent-color);
+  font-weight: 700;
+}
+
+tr:nth-child(even) {
+  background-color: rgba(255, 255, 255, 0.02);
+}
+
+/* CLI Button & Navigation */
+.cli-btn {
+  display: inline-block;
+  background: transparent;
+  color: var(--accent-color);
+  border: 1px solid var(--border-color);
+  padding: 0.3rem 0.75rem;
+  font-family: var(--font-mono);
+  font-size: 0.85rem;
+  cursor: pointer;
+}
+
+.cli-btn:hover {
+  background-color: var(--accent-color);
+  color: var(--bg-color);
+}
+
+.tag {
+  display: inline-block;
+  padding: 0.1rem 0.4rem;
+  border: 1px solid var(--border-color);
+  font-size: 0.75rem;
+  margin-right: 0.3rem;
+  color: var(--text-muted);
+}
+
+.tag-green {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+}
+
+/* Layout container */
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.grid-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .grid-2 {
+    grid-template-columns: 1fr;
+  }
+}
