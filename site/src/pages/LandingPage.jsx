@@ -3,11 +3,27 @@ import { Link } from 'react-router-dom';
 import { PAPERS_DATA } from '../data/papersData';
 
 export default function LandingPage() {
+  const githubUrl = "https://github.com/Dhruvdesai793/cnn-papers-exp";
+
   return (
     <div>
       <div className="panel">
-        <div className="panel-header">Research Notebook & Architecture Progression</div>
-        <p style={{ marginBottom: '1rem', fontSize: '1.05rem', lineHeight: '1.7' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '0.75rem' }}>
+          <div className="panel-header" style={{ marginBottom: 0, borderBottom: 'none' }}>
+            Research Notebook & Architecture Progression
+          </div>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cli-btn"
+            style={{ fontWeight: 'bold', borderColor: 'var(--accent-color)' }}
+          >
+            [ ★ Star Repo on GitHub ]
+          </a>
+        </div>
+
+        <p style={{ marginBottom: '1rem', fontSize: '1.05rem', lineHeight: '1.7', borderTop: '1px dashed var(--border-color)', paddingTop: '0.75rem' }}>
           Welcome to my hands-on CNN lab notebook. I implemented 8 seminal Computer Vision architectures from scratch in PyTorch — from the 1998 LeNet-5 baseline to modern DeepLabv3+. 
           Instead of using textbook definitions, I ran targeted ablation experiments on an <strong>NVIDIA RTX 5050 GPU</strong>, swapping one component at a time (activations, pooling, residual skips, cardinality, or dilation rates) to observe directly what breaks and what improves performance.
         </p>
@@ -25,10 +41,13 @@ export default function LandingPage() {
           </div>
           <div style={{ border: '1px solid var(--border-color)', padding: '0.85rem' }}>
             <div style={{ fontWeight: 'bold', color: 'var(--accent-green)', marginBottom: '0.3rem', fontFamily: 'var(--font-display)' }}>
-              How to Read This Notebook
+              Open Source Repository
             </div>
             <div style={{ fontSize: '0.9rem', lineHeight: '1.6' }}>
-              Follow the 8 papers in progression below (01 through 08). Each paper page features architecture breakdowns, real experiment accuracy/loss curves, and personal lab reflections.
+              Explore source code, models, and experiments on GitHub: <br />
+              <a href={githubUrl} target="_blank" rel="noopener noreferrer" style={{ fontWeight: 'bold' }}>
+                github.com/Dhruvdesai793/cnn-papers-exp
+              </a>
             </div>
           </div>
         </div>

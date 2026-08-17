@@ -16,6 +16,8 @@ export default function App() {
     setTheme((prev) => (prev === 'dark' ? 'light' : 'dark'));
   };
 
+  const githubUrl = "https://github.com/Dhruvdesai793/cnn-papers-exp";
+
   return (
     <div className="container">
       <HeaderNav theme={theme} toggleTheme={toggleTheme} />
@@ -25,8 +27,19 @@ export default function App() {
         <Route path="/open-questions" element={<OpenQuestionsPage />} />
         <Route path="*" element={<LandingPage />} />
       </Routes>
-      <footer style={{ marginTop: '2rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.8rem', borderTop: '1px solid var(--border-color)', paddingTop: '1rem' }}>
-        [ CNN Architecture Deep-Dive — Paper Implementations + Ablation Notebook ] // Single GPU Benchmark (NVIDIA RTX 5050)
+      <footer style={{ marginTop: '2.5rem', textAlign: 'center', color: 'var(--text-muted)', fontSize: '0.85rem', borderTop: '1px solid var(--border-color)', paddingTop: '1.25rem' }}>
+        <div>CNN Architecture Lab Notebook — From-Scratch PyTorch Implementations</div>
+        <div style={{ marginTop: '0.4rem' }}>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cli-btn"
+            style={{ fontSize: '0.8rem', display: 'inline-block' }}
+          >
+            [ ★ Star Dhruvdesai793/cnn-papers-exp on GitHub ]
+          </a>
+        </div>
       </footer>
     </div>
   );

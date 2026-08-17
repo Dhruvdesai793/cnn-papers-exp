@@ -17,20 +17,33 @@ export default function HeaderNav({ theme, toggleTheme }) {
     { path: '/open-questions', label: 'Unresolved Questions' }
   ];
 
+  const githubUrl = "https://github.com/Dhruvdesai793/cnn-papers-exp";
+
   return (
     <header className="panel" style={{ marginBottom: '1.5rem' }}>
       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.75rem', flexWrap: 'wrap', gap: '0.5rem' }}>
         <div>
-          <span style={{ fontWeight: 'bold', fontSize: '1.1rem', color: 'var(--accent-color)' }}>
+          <span style={{ fontWeight: 'bold', fontSize: '1.1rem', color: 'var(--accent-color)', fontFamily: 'var(--font-display)' }}>
             CNN Architecture Deep-Dive
           </span>
           <span style={{ color: 'var(--text-muted)', marginLeft: '0.5rem', fontSize: '0.85rem' }}>
-            From-Scratch PyTorch Implementations & Component Swap Lab Notes (Single RTX 5050 GPU)
+            From-Scratch PyTorch Implementations & Ablations (NVIDIA RTX 5050)
           </span>
         </div>
-        <button onClick={toggleTheme} className="cli-btn">
-          [ Theme: {theme === 'dark' ? 'Dark Terminal' : 'Light Paper'} ]
-        </button>
+        <div style={{ display: 'flex', gap: '0.5rem', flexWrap: 'wrap' }}>
+          <a
+            href={githubUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="cli-btn"
+            style={{ borderColor: 'var(--accent-color)', fontWeight: 'bold' }}
+          >
+            [ ★ Star on GitHub ]
+          </a>
+          <button onClick={toggleTheme} className="cli-btn">
+            [ Theme: {theme === 'dark' ? 'Dark' : 'Light'} ]
+          </button>
+        </div>
       </div>
       <nav style={{ display: 'flex', flexWrap: 'wrap', gap: '0.4rem', borderTop: '1px solid var(--border-color)', paddingTop: '0.5rem' }}>
         {navItems.map((item) => {
