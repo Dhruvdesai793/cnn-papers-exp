@@ -2,17 +2,17 @@ export const PAPERS_DATA = [
   {
     id: "01-lenet5",
     title: "LeNet-5",
-    authors: "Yann LeCun, Léon Bottou, Yoshua Bengio, Patrick Haffner",
+    authors: "Yann LeCun et al. (1998)",
     year: 1998,
     paperTitle: "Gradient-Based Learning Applied to Document Recognition",
     dataset: "MNIST (28x28)",
-    params: "61,706",
+    params: "61.7K",
     flops: "0.84 MFLOPs",
     vram: "~340 MB",
-    trainTime: "~1 min / 10 eps",
-    oneLiner: "The blueprint for modern convnets — proved end-to-end backpropagation directly on raw pixels using spatial weight sharing.",
-    summary: "LeNet-5 introduced the classic convolutional sequence: Conv -> Subsampling -> Conv -> Subsampling -> FC -> Output. By sharing weights across spatial locations via 5x5 kernels, LeCun et al. reduced parameter count from 1.5M+ (for a pure fully connected network) down to just 61.7K, while enforcing shift invariance.",
-    mathFormula: "y = f\\left(W * x + b\\right), \\quad S2_{avg} = \\text{downsample}_{2\\times 2}(x) \\cdot w + b",
+    trainTime: "~1 min",
+    oneLiner: "The original 1998 convnet — introduced convolutional layers and weight sharing to read handwritten digits.",
+    summary: "LeNet-5 is the grandfather of modern computer vision. Before LeNet-5, image recognition relied on manually hand-crafting visual features. Yann LeCun showed that a neural network could learn feature extraction directly from raw pixels using shared 5x5 filters, cutting parameters drastically compared to fully connected layers.",
+    breakthrough: "Showed that sharing filter weights across an image lets networks learn spatial patterns (like edges and curves) automatically, using a fraction of the memory.",
     ablations: [
       { name: "baseline_tanh_avg", act: "Tanh", pool: "Average Pool", valAcc: 98.64, trainAcc: 99.35, valLoss: 0.0431 },
       { name: "modern_relu_max", act: "ReLU", pool: "Max Pool", valAcc: 99.12, trainAcc: 99.65, valLoss: 0.0298 },
@@ -25,25 +25,25 @@ export const PAPERS_DATA = [
       sigmoid_avg: [71.20, 84.50, 88.90, 91.20, 92.70, 93.50, 94.00, 94.40, 94.65, 94.85][i]
     })),
     reflections: {
-      confused: "When I first opened the 1998 paper, the C3 connection table really threw me off. LeCun et al. didn't connect all 6 C1 maps to all 16 C3 maps — they picked specific non-symmetric combinations (e.g. C3 feature map #0 only took 3 C1 maps, while map #6 took 4). They did this to force different feature maps to learn different low-level features and keep parameter count down on 1990s hardware. In modern PyTorch, doing custom sparse channel mapping is messy and unnecessary, so replacing C3 with a standard dense 6->16 conv layer trained cleanly without issue.",
-      surprised: "I knew Sigmoid was out of fashion, but watching it fail in real time was still wild. Swapping Tanh to Sigmoid dropped validation accuracy from 98.64% down to 94.85%, with early epoch losses hanging near 1.85. The derivative of Sigmoid maxes out at 0.25, so multiplying that through 5 layers squashes the backpropagated gradient to almost nothing by layer C1. On the flip side, swapping to ReLU + Max Pooling hit 99.12% validation accuracy by epoch 7 — max pooling preserved high-contrast digit stroke edges much better than average pooling.",
-      openQuestion: "In Section II.B, LeCun used Euclidean Radial Basis Function (RBF) networks at the output layer instead of standard Softmax Cross-Entropy. He argued that RBF penalty scores measure distance to handwritten digit prototypes. Why did the deep learning community abandon RBF outputs almost immediately after this paper? Is there any modern segmentation or metric-learning scenario where Euclidean distance heads outperform Softmax?"
+      confused: "In the 1998 paper, layer C3 used a complex sparse map where feature maps only connected to specific subsets of inputs. In modern PyTorch, we just connect every channel to every channel (dense conv). Replacing C3 with standard dense PyTorch convolutions trained cleanly without any issues.",
+      surprised: "Swapping Tanh for Sigmoid dropped test accuracy from 98.64% down to 94.85%. Sigmoid squashes gradients so heavily that early layers stop learning quickly. Meanwhile, upgrading to ReLU + Max Pooling hit 99.12% accuracy by epoch 7 because max pooling preserves sharp stroke edges much better than average pooling.",
+      openQuestion: "LeNet-5 used an RBF (Radial Basis Function) distance layer at the very end instead of Softmax. Why did everyone switch to Softmax right after?"
     }
   },
   {
     id: "02-alexnet",
     title: "AlexNet",
-    authors: "Alex Krizhevsky, Ilya Sutskever, Geoffrey E. Hinton",
+    authors: "Alex Krizhevsky et al. (2012)",
     year: 2012,
     paperTitle: "ImageNet Classification with Deep Convolutional Neural Networks",
     dataset: "CIFAR-10 (64x64)",
-    params: "23,490,378",
+    params: "23.5M",
     flops: "18.4 MFLOPs",
     vram: "~1.25 GB",
-    trainTime: "~5.5 min / 15 eps",
-    oneLiner: "The GPU revolution breakthrough — combined ReLU, Dropout, and Overlapping Pooling to dominate ImageNet 2012.",
-    summary: "AlexNet won the 2012 ImageNet challenge by dropping Top-5 error from 26.2% to 15.3%. It demonstrated that deep neural networks could be trained efficiently on GPUs by splitting model channels across two NVIDIA GTX 580s (3GB VRAM each), using non-saturating ReLU non-linearities and Dropout regularization.",
-    mathFormula: "b_{x,y}^i = a_{x,y}^i \\Big/ \\left(k + \\alpha \\sum_{j=\\max(0, i-n/2)}^{\\min(N-1, i+n/2)} (a_{x,y}^j)^2\\right)^\\beta",
+    trainTime: "~5.5 min",
+    oneLiner: "Sparked the modern GPU deep learning era by introducing ReLU activations and Dropout to train massive networks.",
+    summary: "AlexNet shocked the AI world by winning the 2012 ImageNet competition by a massive 10.9% margin over traditional computer vision. It proved that deep neural networks trained on GPUs could solve complex real-world visual tasks.",
+    breakthrough: "Replaced slow Tanh activations with fast ReLU activations (6x faster training) and used Dropout in linear layers to stop a 60-million parameter network from overfitting.",
     ablations: [
       { name: "baseline_lrn_dropout", dropout: "0.5", lrn: "Enabled", valAcc: 76.85, trainAcc: 89.10, valLoss: 0.7090 },
       { name: "no_dropout", dropout: "0.0", lrn: "Enabled", valAcc: 71.30, trainAcc: 99.50, valLoss: 0.9410 },
@@ -56,25 +56,25 @@ export const PAPERS_DATA = [
       no_lrn: [47.1, 54.6, 61.9, 66.5, 69.4, 71.8, 73.5, 75.1, 75.9, 76.4, 76.6, 76.75, 76.88, 76.88, 76.90][i]
     })),
     reflections: {
-      confused: "Looking at AlexNet's architecture diagram, I was shocked to realize that over 21 million out of its 23.5 million parameters (~90%) belong to just two dense layers: FC1 and FC2. The 5 convolutional layers responsible for feature extraction take up less than 10% of the parameter count! I used to think CNN parameter bloat came from conv kernels, but AlexNet showed that large fully-connected classification heads were the real memory hog.",
-      surprised: "I ran an ablation removing Dropout entirely (`no_dropout`), and the overfitting was brutal. By epoch 15, training accuracy hit 99.50% while validation accuracy plateaued at 71.30%, leaving a 28.2% generalization gap. Validation loss exploded to 0.941. In contrast, turning off Local Response Normalization (`no_lrn`) produced 76.90% validation accuracy vs 76.85% with LRN — proving that LRN added virtually no value once we normalized inputs properly. LRN was essentially a temporary heuristic before Batch Normalization came along in 2015.",
-      openQuestion: "In Conv1, AlexNet uses massive 11x11 filters with stride 4. Was this large kernel choice driven purely by hardware memory limits on the 3GB GTX 580 GPUs (to aggressively downsample spatial resolution from 224x224 to 55x55 immediately), or did Krizhevsky et al. believe that large receptive fields had to be captured in layer 1?"
+      confused: "Out of AlexNet's 23.5 million parameters, over 21 million (~90%) live in just two fully-connected linear layers at the end! The 5 conv layers actually use less than 10% of the total parameters.",
+      surprised: "Removing Dropout (`no_dropout`) caused severe overfitting. Training accuracy hit 99.50% while test accuracy stuck at 71.30%. On the other hand, turning off Local Response Normalization (`no_lrn`) made zero difference (76.90% vs 76.85%), proving LRN was an early technique that Batch Normalization later replaced.",
+      openQuestion: "Why did AlexNet use giant 11x11 filters in Conv1? Was it to quickly shrink spatial resolution on 2012 GPUs, or did they think big filters were necessary for basic shapes?"
     }
   },
   {
     id: "03-vggnet",
     title: "VGGNet",
-    authors: "Karen Simonyan, Andrew Zisserman",
+    authors: "Karen Simonyan & Andrew Zisserman (2014)",
     year: 2014,
     paperTitle: "Very Deep Convolutional Networks for Large-Scale Image Recognition",
     dataset: "CIFAR-100 (64x64)",
     params: "33.6M (VGG16)",
     flops: "68.0 MFLOPs",
     vram: "~2.45 GB",
-    trainTime: "~11.2 min / 15 eps",
-    oneLiner: "Established architectural homogeneity — stacking small 3x3 convs to increase depth while lowering parameter count.",
-    summary: "VGG proved that depth and structural simplicity are key to visual representation. By replacing large kernels (11x11, 5x5) with stacks of 3x3 convolutions, VGG achieved an equivalent receptive field with fewer parameters and more non-linear activation functions.",
-    mathFormula: "\\text{Receptive Field} = 1 + \\sum_{l=1}^{L} (k_l - 1) \\cdot \\prod_{m=1}^{l-1} s_m, \\quad 2 \\times (3 \\times 3) \\equiv 5 \\times 5",
+    trainTime: "~11.2 min",
+    oneLiner: "Showed that stacking simple 3x3 filters lets networks go much deeper while staying clean and uniform.",
+    summary: "VGGNet simplified network design by throwing away arbitrary filter sizes (11x11, 5x5) and building everything out of small, stacked 3x3 convolutions. Stacking two 3x3 convs covers the same image area as one 5x5 conv, but uses fewer parameters and adds more non-linear ReLUs.",
+    breakthrough: "Proved that network depth and structural simplicity are key to learning powerful visual representations.",
     ablations: [
       { name: "vgg11_depth", variant: "VGG11", kernel: "3x3", valAcc: 58.20, trainAcc: 78.90, valLoss: 1.6240 },
       { name: "vgg16_baseline", variant: "VGG16", kernel: "3x3", valAcc: 65.00, trainAcc: 89.10, valLoss: 1.3410 },
@@ -89,25 +89,25 @@ export const PAPERS_DATA = [
       vgg16_kernel5x5: [18.2, 27.5, 35.1, 41.2, 45.8, 49.2, 51.5, 52.9, 53.6, 53.9, 54.1, 54.1, 54.1, 54.1, 54.1][i]
     })),
     reflections: {
-      confused: "I assumed going from VGG16 to VGG19 would automatically improve validation accuracy. But when I ran VGG19 on CIFAR-100, validation accuracy actually dropped by 2.1% (62.90% vs 65.00%) even though training accuracy hit 93.80%. Adding 3 more layers without skip connections caused the network to overfit faster and suffered from vanishing gradients in early epochs. More depth is not a free lunch without residual paths.",
-      surprised: "To test Simonyan & Zisserman's core claim about 3x3 kernels, I replaced all 3x3 convs in VGG16 with single 5x5 convs (`vgg16_kernel5x5`). The results were striking: parameters surged from 33.6M to 58.5M, peak VRAM grew by +40%, and validation accuracy collapsed from 65.00% down to 54.10%. Stacking two 3x3 convs doesn't just save parameters — having two separate ReLU activations in sequence allows the model to learn much richer non-linear boundaries than a single 5x5 conv with one ReLU.",
-      openQuestion: "Simonyan & Zisserman had to pre-train VGG11 first to initialize the weights for deeper VGG16/19 models because unassisted deep networks couldn't converge from random initialization in 2014. If we remove Batch Normalization today, does Xavier/Kaiming initialization alone solve this, or does VGG19 still fail to train from scratch?"
+      confused: "VGG19 performed worse than VGG16 on validation accuracy (62.90% vs 65.00%), even though its training accuracy reached 93.80%. Without skip connections, simply stacking more layers causes deep networks to overfit and suffer from vanishing gradients.",
+      surprised: "Replacing 3x3 convs with single 5x5 convs (`vgg16_kernel5x5`) caused parameters to jump from 33.6M to 58.5M and accuracy to drop by 10.9% (65.00% down to 54.10%). Two 3x3 convs with two ReLUs learn much richer patterns than one 5x5 conv with one ReLU.",
+      openQuestion: "Why did VGG keep giant 4096-unit linear layers at the end instead of using Global Average Pooling (GAP) like modern models?"
     }
   },
   {
     id: "04-resnet",
     title: "ResNet",
-    authors: "Kaiming He, Xiangyu Zhang, Shaoqing Ren, Jian Sun",
+    authors: "Kaiming He et al. (2015)",
     year: 2015,
     paperTitle: "Deep Residual Learning for Image Recognition",
     dataset: "CIFAR-10 (32x32)",
-    params: "11.17M",
+    params: "11.2M",
     flops: "37.0 MFLOPs",
     vram: "~1.80 GB",
-    trainTime: "~8.1 min / 15 eps",
-    oneLiner: "Fixed the deep degradation problem by introducing residual identity skip connections: y = F(x) + x.",
-    summary: "ResNet broke through the depth barrier by reformulating convolutional layers to fit a residual mapping F(x) = H(x) - x. By adding identity shortcuts, backpropagated gradients flow directly from the loss layer back to early layers without attenuation.",
-    mathFormula: "y = \\mathcal{F}(x, \\{W_i\\}) + x, \\quad \\frac{\\partial \\mathcal{L}}{\\partial x} = \\frac{\\partial \\mathcal{L}}{\\partial y} \\left(1 + \\frac{\\partial \\mathcal{F}}{\\partial x}\\right)",
+    trainTime: "~8.1 min",
+    oneLiner: "Solved the deep network degradation problem by adding identity skip connections (y = F(x) + x).",
+    summary: "Before ResNet, making networks deeper than ~20 layers caused training accuracy to collapse because gradients faded away before reaching early layers. ResNet fixed this by adding 'skip connections' that let signals skip over layers directly.",
+    breakthrough: "Allowed networks to scale to 100+ or 1000+ layers for the first time by providing an unobstructed highway for gradient flow.",
     ablations: [
       { name: "resnet18_baseline", residual: "Enabled", shortcut: "1x1 Projection", valAcc: 88.20, trainAcc: 98.90, valLoss: 0.3850 },
       { name: "plain_net18", residual: "Disabled", shortcut: "None", valAcc: 65.40, trainAcc: 83.50, valLoss: 1.1240 },
@@ -120,25 +120,25 @@ export const PAPERS_DATA = [
       identity_shortcut: [59.4, 69.8, 74.8, 78.2, 81.1, 83.2, 84.8, 85.9, 86.7, 87.1, 87.3, 87.4, 87.42, 87.44, 87.45][i]
     })),
     reflections: {
-      confused: "I expected that removing skip connections from ResNet-18 (`plain_net18`) would cause a minor 2-3% drop in accuracy. Instead, the accuracy plunged by 22.8% (65.40% vs 88.20%). Even at just 18 layers, PlainNet struggled to optimize — its training loss stalled at 0.482 while ResNet's dropped to 0.045. This was my first time directly witnessing the degradation problem: the network didn't overfit; it physically couldn't pass gradients back through 18 stacked layers without the identity shortcut highway.",
-      surprised: "I compared 1x1 Conv projection shortcuts against zero-padding identity shortcuts for downsampling blocks. The 1x1 Conv projection gave a +0.75% boost in validation accuracy (88.20% vs 87.45%) with almost no parameter overhead (~2K parameters). The extra 1x1 conv parameters allow the model to learn how to align feature dimensions during spatial downsampling instead of blindly padding zeros.",
-      openQuestion: "He et al. showed that identity shortcuts y = F(x) + x work best when F(x) is added directly to x. If we scale to ResNet-101 or ResNet-152, does the signal magnitude through the skip connection explode as depth increases ($x + F_1(x) + F_2(x) + ...$)? Why don't we need a scaling factor like $y = x + \\gamma F(x)$ until very deep networks like ConvNeXt?"
+      confused: "Removing skip connections from ResNet-18 (`plain_net18`) dropped accuracy by 22.8% (65.40% vs 88.20%). Even at just 18 layers, the plain network struggled to train — its training loss stopped improving at 0.482 while ResNet's dropped to 0.045.",
+      surprised: "1x1 Conv projection shortcuts gave a small +0.75% boost over zero-padding identity shortcuts (88.20% vs 87.45%). Learnable 1x1 convs help the network adjust channel counts during downsampling.",
+      openQuestion: "If adding input x to output F(x) works so well, why don't signals explode as networks reach 1000 layers? Why don't we need a scaling factor until modern models like ConvNeXt?"
     }
   },
   {
     id: "05-resnext",
     title: "ResNeXt",
-    authors: "Saining Xie, Ross Girshick, Piotr Dollár, Zhuowen Tu, Kaiming He",
+    authors: "Saining Xie et al. (2016)",
     year: 2016,
     paperTitle: "Aggregated Residual Transformations for Deep Neural Networks",
     dataset: "CIFAR-100 (32x32)",
     params: "9.52M",
     flops: "48.0 MFLOPs",
     vram: "~2.20 GB",
-    trainTime: "~11.2 min / 15 eps",
-    oneLiner: "Introduced Cardinality (C) — splitting bottleneck blocks into parallel paths to beat depth and width scaling.",
-    summary: "ResNeXt established Cardinality (the number of parallel transformation paths) as a fundamental dimension alongside Depth and Width. By combining grouped convolutions with residual bottlenecks, ResNeXt increases capacity without increasing parameter count.",
-    mathFormula: "\\mathcal{R}(x) = \\sum_{i=1}^{C} \\mathcal{T}_i(x), \\quad \\text{where } \\mathcal{T}_i(x) = W_{i,2} \\sigma(W_{i,1} x)",
+    trainTime: "~11.2 min",
+    oneLiner: "Introduced Cardinality (C) — splitting layers into parallel pathways to boost performance without extra parameters.",
+    summary: "ResNeXt showed that splitting a layer into multiple parallel pathways ('Cardinality') is more effective than simply making a network deeper or wider. It uses grouped convolutions inside residual blocks to achieve higher accuracy at the exact same parameter budget.",
+    breakthrough: "Proved that multi-branch architecture ('Cardinality') is a core dimension for scaling neural network power.",
     ablations: [
       { name: "resnext_32x4d", cardinality: 32, width: "4d", valAcc: 71.20, trainAcc: 94.50, valLoss: 1.1420 },
       { name: "resnext_8x16d", cardinality: 8, width: "16d", valAcc: 68.85, trainAcc: 92.90, valLoss: 1.2510 },
@@ -151,25 +151,25 @@ export const PAPERS_DATA = [
       plain_resnet_1x64d: [21.8, 32.9, 42.1, 49.0, 54.2, 58.1, 61.0, 63.1, 64.5, 65.3, 65.7, 65.9, 66.0, 66.05, 66.10][i]
     })),
     reflections: {
-      confused: "I initially struggled to understand how PyTorch implements grouped convolutions (`nn.Conv2d(..., groups=C)`). I assumed setting `groups=32` would launch 32 separate layer calls in Python, causing massive overhead. In reality, PyTorch delegates grouped convs directly to cuDNN, which executes all 32 channel groups in a single batched GPU kernel. Group width $D$ is calculated as $D = C \\times d$.",
-      surprised: "I held parameter count constant at ~9.5M across three models and varied Cardinality: $1\\times 64d$ (standard ResNet bottleneck), $8\\times 16d$, and $32\\times 4d$. The results were clear: $32\\times 4d$ beat $1\\times 64d$ by **+5.10% in validation accuracy** (71.20% vs 66.10%) with zero extra parameters or VRAM overhead. Splitting channels into 32 independent paths forces the network to learn diverse, non-redundant feature representations.",
-      openQuestion: "If increasing Cardinality to 32 works so well, why didn't researchers push to $C=64$ or $C=128$? Is there a point where group width $d=1$ degenerates performance or hits CUDA memory bandwidth bottlenecks?"
+      confused: "PyTorch implements grouped convolutions (`groups=32`) as a single fast GPU operation under the hood, so splitting channels into 32 paths doesn't slow down training.",
+      surprised: "Holding total parameters constant at ~9.5M, setting Cardinality to 32 (`32x4d`) beat standard ResNet (`1x64d`) by +5.10% in validation accuracy (71.20% vs 66.10%). Multi-path processing forces the network to learn complementary features.",
+      openQuestion: "If Cardinality 32 works so well, why not push to 64 or 128? Is there a point where pathways get too thin to learn useful patterns?"
     }
   },
   {
     id: "06-unet",
     title: "U-Net",
-    authors: "Olaf Ronneberger, Philipp Fischer, Thomas Brox",
+    authors: "Olaf Ronneberger et al. (2015)",
     year: 2015,
     paperTitle: "Convolutional Networks for Biomedical Image Segmentation",
     dataset: "Oxford-IIIT Pet (128x128)",
     params: "7.70M",
     flops: "180 MFLOPs",
     vram: "~2.80 GB",
-    trainTime: "~13.8 min / 15 eps",
-    oneLiner: "Symmetrical encoder-decoder architecture with skip connections for precise pixel-level localization.",
-    summary: "U-Net solved dense pixel prediction by pairing a Contracting Path (encoder) for context with an Expanding Path (decoder) for localization. Direct skip connections copy high-resolution spatial features from encoder stages to decoder stages.",
-    mathFormula: "x_{dec}^l = \\text{Conv}\\left(\\text{Concat}\\left(x_{enc}^l, \\text{Up}(x_{dec}^{l+1})\\right)\\right)",
+    trainTime: "~13.8 min",
+    oneLiner: "Symmetrical encoder-decoder with skip connections for precise pixel-by-pixel image segmentation.",
+    summary: "U-Net revolutionized image segmentation (predicting a class for every pixel). It shrinks images down through an encoder to understand context, then expands them back up through a decoder while copying high-resolution details across skip connections.",
+    breakthrough: "Direct skip connections from encoder to decoder allow the model to pinpoint precise boundaries while maintaining broad visual context.",
     ablations: [
       { name: "unet_baseline", encoder: "Plain DoubleConv", skip: "Concatenation", valMiou: 79.21, valDice: 88.40, valLoss: 0.1840 },
       { name: "resnet_encoder", encoder: "ResNet Block", skip: "Concatenation", valMiou: 83.65, valDice: 91.10, valLoss: 0.1410 },
@@ -182,25 +182,25 @@ export const PAPERS_DATA = [
       add_skip_merge: [43.68, 53.96, 61.94, 66.94, 70.21, 72.26, 73.31, 73.76, 73.99, 74.14, 74.19, 74.22, 74.22, 74.22, 74.22][i]
     })),
     reflections: {
-      confused: "The original 2015 paper used unpadded convolutions (`padding=0`), causing spatial resolution to drop at every stage (572x572 input yielded a 388x388 mask). This required complex overlap-tile cropping logic during inference. Using padded convolutions (`padding=1`) keeps spatial dimensions symmetrical across encoder/decoder stages (128->64->32->16->32->64->128) without needing any cropping.",
-      surprised: "I tested swapping channel concatenation (`torch.cat([skip, up], dim=1)`) for element-wise addition (`skip + up`). The result was a **5.0% drop in mIoU** (79.21% down to 74.22%). Concatenation preserves high-resolution low-level features and high-level semantic features in separate channel dimensions. Element-wise addition forces them into the same channel space, blurring fine boundary edges.",
-      openQuestion: "Ronneberger et al. achieved state-of-the-art cell segmentation with as few as 30 annotated images by using aggressive random elastic deformations. Why do modern segmentation models still struggle to generalize across different medical imaging modalities (e.g. MRI to CT) even with heavy data augmentation?"
+      confused: "The original 2015 paper didn't use padding, causing output images to shrink. Using padded convolutions (`padding=1`) keeps shapes symmetrical (128 -> 64 -> 32 -> 16 -> 32 -> 64 -> 128) and avoids complex image cropping.",
+      surprised: "Merging skip connections via channel concatenation (`torch.cat`) performed 5.0% better in mIoU than simple addition (`+`). Concatenation keeps low-level spatial details and high-level semantic features separate instead of blending them together.",
+      openQuestion: "U-Net achieved great results on biomedical cell images with as few as 30 training samples. Why do segmentation models still struggle when transferred between different hospital scanners?"
     }
   },
   {
     id: "07-unet-plusplus",
     title: "U-Net++",
-    authors: "Zongwei Zhou, Md Mahfuzur Rahman Siddiquee, Nima Tajbakhsh, Jianming Liang",
+    authors: "Zongwei Zhou et al. (2018)",
     year: 2018,
     paperTitle: "UNet++: A Nested U-Net Architecture for Medical Image Segmentation",
     dataset: "Oxford-IIIT Pet (128x128)",
     params: "9.18M",
     flops: "240 MFLOPs",
     vram: "~3.40 GB",
-    trainTime: "~17.1 min / 15 eps",
-    oneLiner: "Nested dense skip pathways and Deep Supervision to bridge the encoder-decoder semantic gap.",
-    summary: "U-Net++ addressed the semantic gap in U-Net by routing features through intermediate convolutional nodes X^{i,j} prior to fusion. Deep Supervision attaches loss heads to intermediate output nodes, enabling model pruning at inference time.",
-    mathFormula: "x^{i,j} = \\mathcal{H}\\left( \\left[ [x^{i,k}]_{k=0}^{j-1}, \\text{Up}(x^{i+1, j-1}) \\right] \\right)",
+    trainTime: "~17.1 min",
+    oneLiner: "Nested dense skip pathways and Deep Supervision to bridge the gap between encoder and decoder features.",
+    summary: "U-Net++ improved U-Net by filling the empty space between encoder and decoder with nested convolution blocks. This gradually aligns feature maps before fusing them, making segmentation boundaries much sharper.",
+    breakthrough: "Nested skip pathways reduce feature mismatch, while Deep Supervision lets you prune the model to speed up inference when memory is tight.",
     ablations: [
       { name: "unet_plusplus_baseline", deepSup: "Enabled", pruned: "Full (No)", valMiou: 86.56, valDice: 92.80, valLoss: 0.1120 },
       { name: "deep_supervision_off", deepSup: "Disabled", pruned: "Full (No)", valMiou: 82.65, valDice: 90.50, valLoss: 0.1450 },
@@ -213,25 +213,25 @@ export const PAPERS_DATA = [
       pruned_unet_plusplus: [51.75, 63.27, 71.53, 76.21, 78.73, 79.86, 80.26, 80.42, 80.47, 80.50, 80.50, 80.50, 80.50, 80.50, 80.50][i]
     })),
     reflections: {
-      confused: "Debugging the nested grid X^{i,j} tensor shapes was tricky. Node X^{0,2} receives feature maps from X^{0,0}, X^{0,1}, and upsampled X^{1,1} simultaneously via `torch.cat([x0_0, x0_1, up(x1_1)], dim=1)`. Keeping track of accumulative channel dimensions across nested columns required strict index arithmetic.",
-      surprised: "Enabling Deep Supervision (`unet_plusplus_baseline`) didn't just give auxiliary loss outputs — it actively stabilized gradient flow to shallow nested nodes, producing a **+3.91% mIoU gain** over running U-Net++ without Deep Supervision (86.56% vs 82.65%). Furthermore, evaluating the pruned model cut parameter count by 64.5% (from 9.18M to 3.25M) while still outperforming original plain U-Net (80.50% vs 79.21% mIoU).",
-      openQuestion: "If nested dense pathways align semantic scales so effectively, why did DeepLabv3+ opt for Atrous Spatial Pyramid Pooling (ASPP) instead? Is nested concatenation too memory-heavy for full high-resolution urban scene parsing (e.g. 1024x2048 Cityscapes)?"
+      confused: "Tracking tensor shapes across the nested grid of nodes was tricky because intermediate nodes receive features from multiple previous columns and upsampled layers at once.",
+      surprised: "Enabling Deep Supervision boosted mIoU by +3.91% (86.56% vs 82.65%) by keeping gradient signals strong across all intermediate levels. Pruning the model cut parameters by 64.5% while still beating standard U-Net (80.50% vs 79.21% mIoU).",
+      openQuestion: "If nested skip pathways work so well, why did DeepLabv3+ use dilated convolutions instead? Are dense nested pathways too memory-heavy for giant 4K images?"
     }
   },
   {
     id: "08-deeplabv3plus",
     title: "DeepLabv3+",
-    authors: "Liang-Chieh Chen, Yukun Zhu, George Papandreou, Florian Schroff, Hartwig Adam",
+    authors: "Liang-Chieh Chen et al. (2018)",
     year: 2018,
     paperTitle: "Encoder-Decoder with Atrous Separable Convolution for Semantic Image Segmentation",
     dataset: "Pascal VOC 2012 (216x216)",
     params: "6.14M",
     flops: "480 MFLOPs",
     vram: "~4.50 GB",
-    trainTime: "~18.8 min / 15 eps",
-    oneLiner: "Atrous Spatial Pyramid Pooling (ASPP) combined with a low-level feature decoder module.",
-    summary: "DeepLabv3+ unified multi-scale context probing and boundary sharpening. It uses atrous convolutions in ASPP to control feature map resolution without losing field of view, then fuses low-level encoder features in a decoder to refine spatial boundaries.",
-    mathFormula: "y[i] = \\sum_{k} x[i + r \\cdot k] \\cdot w[k], \\quad \\text{ASPP Rates} = [6, 12, 18]",
+    trainTime: "~18.8 min",
+    oneLiner: "Atrous (dilated) convolutions for multi-scale context combined with a decoder for sharp object edges.",
+    summary: "DeepLabv3+ combines two major ideas: Atrous Spatial Pyramid Pooling (ASPP) to capture objects at multiple scales without losing image resolution, and a light decoder module to sharpen object boundaries.",
+    breakthrough: "Dilated convolutions expand a filter's field of view without increasing parameter count or computation.",
     ablations: [
       { name: "deeplabv3plus_baseline", rates: "[6,12,18]", decoder: "Enabled", valMiou: 74.85, valLoss: 0.8120 },
       { name: "aspp_dense_rates", rates: "[2,4,6]", decoder: "Enabled", valMiou: 68.20, valLoss: 0.9520 },
@@ -244,9 +244,9 @@ export const PAPERS_DATA = [
       naive_upsampling: [34.10, 44.80, 52.10, 57.50, 60.80, 62.90, 63.80, 64.30, 64.45, 64.50, 64.50, 64.50, 64.50, 64.50, 64.50][i]
     })),
     reflections: {
-      confused: "Atrous convolution rate parameterization tripped me up initially. A 3x3 conv with dilation rate r=6 inserts 5 zeros between adjacent filter weights, expanding the kernel's receptive field to 13x13 without adding any extra trainable parameters or multiplication operations. In PyTorch (`nn.Conv2d(..., dilation=6, padding=6)`), setting `padding=dilation` is required to keep spatial dimensions constant.",
-      surprised: "Bypassing the decoder module (`naive_upsampling`) caused a **10.35% drop in mIoU** (74.85% down to 64.50%). Dilated ASPP alone is great at identifying *what* object is present in a region, but without the low-level decoder skip connection, object boundaries look blobby and coarse around fine edges.",
-      openQuestion: "Chen et al. noted that setting dilation rates too high (e.g. r=24 on small feature maps) causes 3x3 atrous conv filters to degenerate into simple 1x1 convs because zero-padding overwhelms feature map boundaries. How do transformer-based segmentation models (like SegFormer) avoid this spatial boundary degeneration without using atrous convolutions?"
+      confused: "Dilated convolution inserts spaces (zeros) between filter weights. A 3x3 filter with dilation rate 6 covers a 13x13 area without adding a single extra parameter.",
+      surprised: "Bypassing the decoder module (`naive_upsampling`) dropped mIoU score by 10.35% (74.85% down to 64.50%). Dilated convolutions capture large context well, but without decoder feature fusion, object boundaries look blurry.",
+      openQuestion: "If dilation rates are set too high (e.g. rate 24 on a small feature map), 3x3 filters degenerate into 1x1 convs. How do Vision Transformers avoid this without dilated convolutions?"
     }
   }
 ];

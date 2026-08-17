@@ -1,24 +1,28 @@
-/* Bare-Metal 90s Academic Lab / UNIX Terminal Design System */
+/* Articulate Academic Research Portal & Lab Notebook Design System */
 :root {
-  --bg-color: #0d1117;
-  --panel-bg: #161b22;
-  --text-main: #c9d1d9;
+  --bg-color: #0c0e12;
+  --panel-bg: #141820;
+  --text-main: #d0d7de;
+  --text-prose: #e6edf3;
   --text-muted: #8b949e;
   --border-color: #30363d;
-  --accent-color: #ffb000; /* Amber CRT Phosphor */
-  --accent-green: #33ff33; /* Terminal Green */
-  --accent-red: #ff5555;
+  --accent-color: #f59e0b; /* Amber */
+  --accent-green: #22c55e; /* Emerald */
+  --accent-red: #ef4444;
+  --font-display: 'Space Grotesk', system-ui, sans-serif;
+  --font-prose: 'Newsreader', Georgia, serif;
   --font-mono: 'JetBrains Mono', 'IBM Plex Mono', 'Courier New', monospace;
 }
 
 [data-theme='light'] {
-  --bg-color: #f4f1ea;
-  --panel-bg: #e8e4dc;
-  --text-main: #1c1917;
-  --text-muted: #57534e;
-  --border-color: #d6d3d1;
-  --accent-color: #d97706; /* Dark Amber */
-  --accent-green: #15803d; /* Forest Green */
+  --bg-color: #f7f5f0;
+  --panel-bg: #ede9e1;
+  --text-main: #1f2937;
+  --text-prose: #111827;
+  --text-muted: #4b5563;
+  --border-color: #d1d5db;
+  --accent-color: #d97706;
+  --accent-green: #15803d;
   --accent-red: #dc2626;
 }
 
@@ -26,101 +30,115 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  border-radius: 0 !important; /* Enforce zero rounded corners everywhere */
+  border-radius: 0 !important; /* Retain crisp sharp edges */
 }
 
 body {
   background-color: var(--bg-color);
   color: var(--text-main);
-  font-family: var(--font-mono);
-  font-size: 14px;
-  line-height: 1.6;
-  padding: 1.5rem;
+  font-family: var(--font-prose);
+  font-size: 1.05rem;
+  line-height: 1.7;
+  padding: 1.75rem 1.5rem;
   min-height: 100vh;
 }
 
 a {
   color: var(--accent-color);
   text-decoration: none;
+  font-family: var(--font-display);
 }
 
 a:hover {
   text-decoration: underline;
-  background-color: rgba(255, 176, 0, 0.1);
+  background-color: rgba(245, 158, 11, 0.1);
 }
 
 h1, h2, h3, h4 {
+  font-family: var(--font-display);
   font-weight: 700;
   color: var(--text-main);
   margin-bottom: 0.75rem;
-  letter-spacing: -0.5px;
+  letter-spacing: -0.02em;
 }
 
 h1 {
-  font-size: 1.5rem;
+  font-size: 1.75rem;
   border-bottom: 2px solid var(--border-color);
   padding-bottom: 0.5rem;
 }
 
 h2 {
-  font-size: 1.2rem;
-  border-bottom: 1px solid var(--border-color);
-  padding-bottom: 0.25rem;
+  font-size: 1.35rem;
+  border-bottom: 1px dashed var(--border-color);
+  padding-bottom: 0.3rem;
   margin-top: 1.5rem;
 }
 
-/* Retro ASCII Box Panel */
+p {
+  font-family: var(--font-prose);
+  font-size: 1.08rem;
+  line-height: 1.75;
+  color: var(--text-prose);
+}
+
 .panel {
   background-color: var(--panel-bg);
   border: 1px solid var(--border-color);
-  padding: 1rem;
+  padding: 1.25rem;
   margin-bottom: 1.5rem;
 }
 
 .panel-header {
+  font-family: var(--font-display);
   font-weight: 700;
   border-bottom: 1px dashed var(--border-color);
   padding-bottom: 0.5rem;
   margin-bottom: 1rem;
   color: var(--accent-color);
   text-transform: uppercase;
-  font-size: 0.85rem;
+  font-size: 0.9rem;
+  letter-spacing: 0.05em;
 }
 
-/* Table styling: Hard 1px borders */
+/* Tables: Mono font for numerical alignment */
 table {
   width: 100%;
   border-collapse: collapse;
   margin: 1rem 0;
-  font-size: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.88rem;
 }
 
 th, td {
   border: 1px solid var(--border-color);
-  padding: 0.5rem 0.75rem;
+  padding: 0.6rem 0.85rem;
   text-align: left;
 }
 
 th {
   background-color: rgba(255, 255, 255, 0.04);
   color: var(--accent-color);
+  font-family: var(--font-display);
   font-weight: 700;
+  font-size: 0.85rem;
 }
 
 tr:nth-child(even) {
   background-color: rgba(255, 255, 255, 0.02);
 }
 
-/* CLI Button & Navigation */
+/* CLI Buttons & UI Tags */
 .cli-btn {
   display: inline-block;
   background: transparent;
   color: var(--accent-color);
   border: 1px solid var(--border-color);
-  padding: 0.3rem 0.75rem;
+  padding: 0.35rem 0.8rem;
   font-family: var(--font-mono);
   font-size: 0.85rem;
   cursor: pointer;
+  transition: none;
 }
 
 .cli-btn:hover {
@@ -130,10 +148,11 @@ tr:nth-child(even) {
 
 .tag {
   display: inline-block;
-  padding: 0.1rem 0.4rem;
+  padding: 0.15rem 0.5rem;
   border: 1px solid var(--border-color);
-  font-size: 0.75rem;
-  margin-right: 0.3rem;
+  font-family: var(--font-mono);
+  font-size: 0.78rem;
+  margin-right: 0.35rem;
   color: var(--text-muted);
 }
 
@@ -142,7 +161,15 @@ tr:nth-child(even) {
   color: var(--accent-green);
 }
 
-/* Layout container */
+/* Math code blocks */
+code {
+  font-family: var(--font-mono);
+  background-color: rgba(0, 0, 0, 0.25);
+  padding: 0.15rem 0.4rem;
+  border: 1px solid var(--border-color);
+  font-size: 0.9rem;
+}
+
 .container {
   max-width: 1200px;
   margin: 0 auto;
@@ -151,7 +178,7 @@ tr:nth-child(even) {
 .grid-2 {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 
 @media (max-width: 768px) {

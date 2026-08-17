@@ -6,17 +6,21 @@ import MetricTable from '../components/MetricTable';
 
 export default function PaperDetailPage() {
   const { id } = useParams();
-  const paper = PAPERS_DATA.find((p) => p.id === id);
+  const currentIndex = PAPERS_DATA.findIndex((p) => p.id === id);
+  const paper = PAPERS_DATA[currentIndex];
 
   if (!paper) {
     return (
       <div className="panel">
-        <h2>Paper Record Not Found [{id}]</h2>
-        <p style={{ margin: '1rem 0' }}>The requested paper identifier could not be found in the notebook database.</p>
-        <Link to="/" className="cli-btn">[ Return to Paper Matrix ]</Link>
+        <h2>Paper Not Found</h2>
+        <p style={{ margin: '1rem 0' }}>The requested paper identifier could not be found.</p>
+        <Link to="/" className="cli-btn">[ Return to Overview Matrix ]</Link>
       </div>
     );
   }
+
+  const prevPaper = currentIndex > 0 ? PAPERS_DATA[currentIndex - 1] : null;
+  const nextPaper = currentIndex < PAPERS_DATA.length - 1 ? PAPERS_DATA[currentIndex + 1] : null;
 
   const isSegmentation = ['06-unet', '07-unet-plusplus', '08-deeplabv3plus'].includes(paper.id);
 
@@ -39,49 +43,52 @@ export default function PaperDetailPage() {
   return (
     <div>
       <div className="panel">
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', flexWrap: 'wrap', gap: '0.5rem' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', flexWrap: 'wrap', gap: '0.5rem', marginBottom: '1rem' }}>
           <div>
             <span className="tag tag-green">{paper.title}</span>
             <span className="tag">{paper.year}</span>
             <span className="tag">{paper.dataset}</span>
-            <h1 style={{ border: 'none', padding: 0, margin: '0.3rem 0' }}>{paper.title} Implementation & Ablation Study</h1>
-            <div style={{ color: 'var(--text-muted)', fontSize: '0.9rem', fontStyle: 'italic' }}>
-              "{paper.paperTitle}" — {paper.authors} ({paper.year})
-            </div>
           </div>
-          <Link to="/" className="cli-btn">[ &lt; Return to Matrix ]</Link>
+          <Link to="/" className="cli-btn">[ Back to All Papers ]</Link>
         </div>
 
-        <div className="grid-2" style={{ marginTop: '1.25rem', paddingTop: '1rem', borderTop: '1px dashed var(--border-color)' }}>
+        <h1 style={{ border: 'none', padding: 0, marginBottom: '0.4rem' }}>{paper.title}</h1>
+        <div style={{ color: 'var(--text-muted)', fontSize: '0.95rem', marginBottom: '1.25rem' }}>
+          "{paper.paperTitle}" — {paper.authors}
+        </div>
+
+        <div className="grid-2" style={{ borderTop: '1px dashed var(--border-color)', paddingTop: '1rem' }}>
           <div>
-            <div style={{ fontWeight: 'bold', color: 'var(--accent-color)', marginBottom: '0.3rem' }}>
-              Hardware Benchmark Profile (RTX 5050)
-            </div>
-            <div>Trainable Parameters: <strong>{paper.params}</strong></div>
-            <div>Estimated FLOPs: <strong>{paper.flops}</strong></div>
-            <div>Peak VRAM Usage: <strong>{paper.vram}</strong></div>
-            <div>Average Training Time: <strong>{paper.trainTime}</strong></div>
+            <h3 style={{ fontSize: '1.05rem', color: 'var(--accent-color)', marginBottom: '0.4rem' }}>
+              What is {paper.title}?
+            </h3>
+            <p style={{ fontSize: '0.98rem', lineHeight: '1.65' }}>{paper.summary}</p>
           </div>
           <div>
-            <div style={{ fontWeight: 'bold', color: 'var(--accent-color)', marginBottom: '0.3rem' }}>
-              Architectural Concept & Core Thesis
-            </div>
-            <div style={{ fontSize: '0.88rem', lineHeight: '1.6' }}>{paper.summary}</div>
+            <h3 style={{ fontSize: '1.05rem', color: 'var(--accent-green)', marginBottom: '0.4rem' }}>
+              The Big Breakthrough
+            </h3>
+            <p style={{ fontSize: '0.98rem', lineHeight: '1.65' }}>{paper.breakthrough}</p>
           </div>
         </div>
 
-        {paper.mathFormula && (
-          <div style={{ marginTop: '1rem', padding: '0.75rem', backgroundColor: 'rgba(0,0,0,0.15)', border: '1px solid var(--border-color)' }}>
-            <div style={{ fontSize: '0.75rem', color: 'var(--text-muted)', marginBottom: '0.2rem' }}>MATHEMATICAL FORMULATION</div>
-            <code style={{ fontSize: '0.95rem', color: 'var(--accent-green)' }}>{paper.mathFormula}</code>
+        <div style={{ marginTop: '1.25rem', padding: '0.85rem', backgroundColor: 'rgba(0, 0, 0, 0.15)', border: '1px solid var(--border-color)' }}>
+          <div style={{ fontFamily: 'var(--font-display)', fontWeight: 'bold', fontSize: '0.9rem', color: 'var(--accent-color)', marginBottom: '0.4rem' }}>
+            Hardware Specs & Training Profile (RTX 5050 GPU)
           </div>
-        )}
+          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '1.5rem', fontSize: '0.9rem', fontFamily: 'var(--font-mono)' }}>
+            <div>Parameters: <strong>{paper.params}</strong></div>
+            <div>FLOPs: <strong>{paper.flops}</strong></div>
+            <div>Peak VRAM: <strong>{paper.vram}</strong></div>
+            <div>Time per Exp: <strong>{paper.trainTime}</strong></div>
+          </div>
+        </div>
       </div>
 
       <ChartViewer
         data={paper.epochsData}
         keys={chartKeys}
-        title={`${paper.title} Accuracy & Loss Curves`}
+        title={`${paper.title} Epoch Trajectories`}
         yUnit={isSegmentation ? "% mIoU" : "% Acc"}
       />
 
@@ -92,28 +99,47 @@ export default function PaperDetailPage() {
       />
 
       <div className="panel">
-        <div className="panel-header">Personal Lab Notebook & Field Notes</div>
+        <div className="panel-header">Personal Lab Notes & Reflections</div>
 
         <div style={{ marginBottom: '1.25rem' }}>
-          <h3 style={{ color: 'var(--accent-color)', fontSize: '1rem' }}>
-            1. Initial Misconceptions & What Tripped Me Up
+          <h3 style={{ color: 'var(--accent-color)', fontSize: '1.05rem', marginBottom: '0.3rem' }}>
+            1. What Confused Me at First
           </h3>
-          <p style={{ lineHeight: '1.7', marginTop: '0.3rem' }}>{paper.reflections.confused}</p>
+          <p style={{ fontSize: '1rem', lineHeight: '1.7' }}>{paper.reflections.confused}</p>
         </div>
 
         <div style={{ marginBottom: '1.25rem' }}>
-          <h3 style={{ color: 'var(--accent-green)', fontSize: '1rem' }}>
-            2. Surprising Data & Empirical Takeaways
+          <h3 style={{ color: 'var(--accent-green)', fontSize: '1.05rem', marginBottom: '0.3rem' }}>
+            2. What Surprised Me in the Data
           </h3>
-          <p style={{ lineHeight: '1.7', marginTop: '0.3rem' }}>{paper.reflections.surprised}</p>
+          <p style={{ fontSize: '1rem', lineHeight: '1.7' }}>{paper.reflections.surprised}</p>
         </div>
 
         <div>
-          <h3 style={{ color: 'var(--accent-red)', fontSize: '1rem' }}>
-            3. Open Questions I Still Don't Fully Get
+          <h3 style={{ color: 'var(--accent-red)', fontSize: '1.05rem', marginBottom: '0.3rem' }}>
+            3. Open Question I'm Still Figuring Out
           </h3>
-          <p style={{ lineHeight: '1.7', marginTop: '0.3rem', fontStyle: 'italic' }}>"{paper.reflections.openQuestion}"</p>
+          <p style={{ fontSize: '1rem', lineHeight: '1.7', fontStyle: 'italic' }}>"{paper.reflections.openQuestion}"</p>
         </div>
+      </div>
+
+      {/* Progression Navigation Footer */}
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '1.5rem', flexWrap: 'wrap', gap: '0.75rem' }}>
+        {prevPaper ? (
+          <Link to={`/paper/${prevPaper.id}`} className="cli-btn">
+            &lt; Previous: {prevPaper.title}
+          </Link>
+        ) : <div />}
+
+        <Link to="/" className="cli-btn">
+          [ Return to Overview Matrix ]
+        </Link>
+
+        {nextPaper ? (
+          <Link to={`/paper/${nextPaper.id}`} className="cli-btn">
+            Next: {nextPaper.title} &gt;
+          </Link>
+        ) : <div />}
       </div>
     </div>
   );
